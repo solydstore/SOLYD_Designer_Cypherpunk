@@ -1,0 +1,263 @@
+/* Fullscreen dark overlay */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background:
+    radial-gradient(60% 60% at 50% 0%, rgba(150, 68, 238, 0.2) 0%, rgba(0,0,0,0) 60%),
+    #000;
+
+  display: flex;
+  align-items: center;   /* vertical centering */
+  justify-content: center; /* horizontal centering */
+  padding: 18px;
+  overscroll-behavior: contain;
+}
+
+/* Center card */
+.card {
+  width: min(860px, 96vw);
+  max-height: 90vh;       /* keep within viewport */
+  overflow-y: auto;       /* scroll inside if too tall */
+  background: #0d0d0d;
+  color: #fff;
+  border: 1px solid #2f2f2f;
+  border-radius: 16px;
+  padding: 18px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+  display: flex;
+  flex-direction: column;
+  justify-content: center; /* keeps inner content centered vertically if shorter than card */
+}
+
+/* Header */
+.header {
+  padding-bottom: 10px;
+  border-bottom: 1px solid #262626;
+  margin-bottom: 14px;
+}
+.title {
+  margin: 0 0 6px 0;
+  font-size: clamp(1.2rem, 2.6vw, 1.6rem);
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+.subtitle {
+  margin: 0;
+  color: #cfcfcf;
+  font-size: 0.95rem;
+  line-height: 1.3;
+}
+
+/* Steps list */
+.steps {
+  list-style: none;
+  margin: 14px 0 10px 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+@media (min-width: 700px) {
+  .steps {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+}
+
+.step {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  align-items: start;
+  background: #0b0b0b;
+  border: 1px solid #262626;
+  border-radius: 12px;
+  padding: 12px;
+}
+.stepBadge {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: #000;
+  border: 1px solid rgba(255,255,255,0.25);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+.stepContent { min-width: 0; }
+.stepTitle {
+  margin: 0 0 4px 0;
+  font-weight: 600;
+  font-size: 1rem;
+  line-height: 1.3;
+}
+.stepText {
+  margin: 0;
+  color: #cfcfcf;
+  font-size: 0.92rem;
+  line-height: 1.35;
+}
+
+/* Legal + hint */
+.noteBlock {
+  margin-top: 10px;
+  border-top: 1px solid #262626;
+  padding-top: 12px;
+  display: grid;
+  gap: 6px;
+}
+.legal {
+  margin: 0;
+  color: #bdbdbd;
+  font-size: 0.9rem;
+  line-height: 1.3;
+}
+.link {
+  color: #21CE99;
+  text-decoration: none;
+  border-bottom: 1px dashed #104e3b;
+}
+.link:hover {
+  color: #21CE99;
+  border-bottom-color: #21CE99;
+}
+.hint {
+  margin: 0;
+  color: #9a9a9a;
+  font-size: 0.9rem;
+  line-height: 1.3;
+}
+
+/* Actions */
+.actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.primaryBtn {
+  background: #21ce99;
+  color: #000;
+  font-weight: 600;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 14px;
+  cursor: pointer;
+  transition: transform 80ms ease, box-shadow 120ms ease;
+  flex: 0 0 auto;
+}
+.primaryBtn:hover {
+  box-shadow: 0 0 0 1px rgba(33,206,153,0.5), 0 6px 28px rgba(33,206,153,0.2);
+}
+.primaryBtn:active { transform: translateY(1px); }
+
+.ghostBtn {
+  background: transparent;
+  color: #fff;
+  border: 1px solid #3a3a3a;
+  border-radius: 10px;
+  padding: 10px 14px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: border-color 120ms ease, transform 80ms ease;
+  flex: 0 0 auto;
+}
+.ghostBtn:hover { border-color: #9644EE; }
+.ghostBtn:active { transform: translateY(1px); }
+
+/* --- Mobile visibility helpers --- */
+.mobileHide { display: inline; }
+.mobileOnly { display: none; }
+
+/* ============ MOBILE TIGHT MODE (<480px) ============ */
+@media (max-width: 480px) {
+  .overlay {
+    padding: 12px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .card {
+    width: 100%;
+    max-width: 400px;
+    border-radius: 14px 14px 0 0;      /* bottom sheet vibe */
+    padding: 16px;
+    max-height: 75vh;                  /* <- smaller on phone */
+    box-shadow: 0 20px 60px rgba(0,0,0,0.9);
+  }
+
+  .title {
+    font-size: 1.1rem;
+    text-align: center;
+  }
+
+  .subtitle {
+    font-size: 0.9rem;
+    text-align: center;
+  }
+
+  /* Hide long-winded stuff, show short stuff */
+  .mobileHide { display: none; }
+  .mobileOnly { display: inline; }
+
+  /* Steps go more compact */
+  .steps {
+    margin-top: 12px;
+    gap: 8px;
+  }
+  .step {
+    padding: 10px;
+    grid-template-columns: auto 1fr;
+    gap: 8px;
+  }
+  .stepBadge {
+    width: 24px;
+    height: 24px;
+    font-size: 0.8rem;
+  }
+  .stepTitle {
+    font-size: 0.9rem;
+    margin-bottom: 2px;
+    line-height: 1.25;
+  }
+  .stepText {
+    font-size: 0.82rem;
+    line-height: 1.3;
+  }
+
+  /* Legal block smaller */
+  .legal {
+    font-size: 0.8rem;
+    line-height: 1.3;
+    text-align: center;
+  }
+  .hint {
+    font-size: 0.75rem;
+    line-height: 1.3;
+    text-align: center;
+  }
+  .noteBlock {
+    margin-top: 8px;
+    padding-top: 10px;
+  }
+
+  /* Buttons: full width stack for easy tapping */
+  .actions {
+    flex-direction: column;
+    justify-content: stretch;
+    align-items: stretch;
+    margin-top: 14px;
+    gap: 8px;
+  }
+  .primaryBtn,
+  .ghostBtn {
+    width: 100%;
+    text-align: center;
+    font-size: 0.9rem;
+    padding: 12px;
+  }
+}

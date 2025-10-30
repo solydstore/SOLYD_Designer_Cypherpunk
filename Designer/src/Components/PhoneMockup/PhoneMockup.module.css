@@ -1,0 +1,87 @@
+/* Fills the DesignerPanel canvas and centers the phone mockup inside it */
+.centerWrap {
+  position: absolute;   /* relative to .canvas (must be positioned) */
+  inset: 0;             /* fill the canvas */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none; /* user layers stay interactive */
+  z-index: 5;           /* below layers/handles; above the base */
+}
+
+/* The phone mockup box (frame + window share this rect) */
+.mockupContainer {
+  position: relative;
+  width: clamp(230px, 36vmin, 560px);
+  aspect-ratio: 754 / 1514;        /* keeps original proportions */
+  pointer-events: none;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 5;
+}
+
+/* The “window” inside the case (where color / transparent back shows) */
+/* PhoneMockup.module.css */
+/* ...keep everything else... */
+
+.phoneWindow {
+  position: absolute;
+  left: calc(var(--win-left) * 1%);
+  top: calc(var(--win-top) * 1%);
+  width: calc(var(--win-width) * 1%);
+  height: calc(var(--win-height) * 1%);
+  border-radius: 13px;
+  background: var(--case-color, transparent);
+  background-image: var(--case-bg, none);
+  background-repeat: no-repeat;
+
+  /* ✅ No zoom, no crop — fill the window exactly */
+  background-size: 100% 100%;
+  background-position: 0 0;
+
+  pointer-events: none;
+}
+
+
+
+/* -------- Portal overlay (edge + camera frame) -------- */
+.frameWrap {
+  position: fixed;      /* we position by viewport coords from getBoundingClientRect */
+  pointer-events: none;
+  z-index: 10000;       /* above layers and handles */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.phoneFrame {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* Optional extra tweak for tiny phones */
+@media (max-width: 420px) {
+  .mockupContainer { width: clamp(200px, 46vmin, 440px); }
+}
+
+
+/* Fill the stacked top row with the phone; size by height */
+@media (max-width: 1100px) {
+  .centerWrap { inset: 0; }
+
+  .mockupContainer {
+    width: auto;
+    height: 100%;
+    max-height: 100%;
+    aspect-ratio: 754 / 1514; /* original image ratio */
+  }
+
+  /* ensure inner “window” tracks container size */
+  .phone {
+    width: 100%;
+    height: 100%;
+  }
+}

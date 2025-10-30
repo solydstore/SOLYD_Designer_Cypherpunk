@@ -1,0 +1,109 @@
+/* Container */
+.wrapper {
+  width: 100%;
+  padding: 6px 0;
+}
+
+/* Row: two slim cards, left-aligned (looks like 3 could fit) */
+.cards {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-start; /* left aligned */
+  align-items: stretch;
+  flex-wrap: nowrap;           /* show two on wider screens */
+}
+
+/* Slim “little car” card — 2-row grid for perfect centering */
+.card {
+  position: relative;
+  display: grid;
+  grid-template-rows: 90px 56px;   /* row 1: image | row 2: label */
+  justify-items: center;           /* center horizontally within each row */
+  align-items: center;             /* center vertically within each row */
+  gap: 0;
+  padding: 10px;
+  border: 1px solid var(--border, #3a3a3a);
+  border-radius: 12px;
+  background: #222;
+  box-shadow: 0 1px 0 rgba(255,255,255,0.04) inset;
+  transition: border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease;
+
+  /* visually ~3 could fit; we only render 2 and keep them left aligned */
+  flex: 0 0 clamp(120px, 28%, 180px);
+}
+
+/* Keep images tidy & consistent */
+.img {
+  width: 100%;
+  height: 90px;                    /* matches first grid row */
+  object-fit: contain;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+  align-self: center;
+  justify-self: center;
+}
+
+/* Label centered in its row (both axes) */
+.label {
+  display: flex;
+  align-items: center;             /* vertical center inside label row */
+  justify-content: center;         /* horizontal center */
+  height: 56px;                    /* matches second grid row */
+  width: 100%;
+  margin: 0;
+  text-align: center;
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  color: #fff;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Active / selected (Solana Seeker) */
+.selected {
+  border-color: #21CE99;           /* green highlight */
+  box-shadow: 0 0 0 2px rgba(33, 206, 153, 0.2);
+}
+
+/* Hover affordance on non-disabled cards */
+.card:not(.disabled):hover {
+  transform: translateY(-1px);
+  border-color: #21CE99;
+  box-shadow: 0 0 0 2px rgba(33, 206, 153, 0.18);
+  cursor: pointer;
+}
+
+/* Disabled iPhone: dim, non-interactive */
+.disabled {
+  opacity: 0.55;
+  filter: grayscale(0.25);
+  border-style: dashed;
+  border-color: #4a4a4a;
+  cursor: default;
+}
+
+/* Responsive: allow wrapping on small screens; keep slim look */
+@media (max-width: 640px) {
+  .cards {
+    flex-wrap: wrap;               /* allow 2 per row on small screens */
+  }
+  .card {
+    grid-template-rows: 100px 60px;
+    flex: 1 1 calc(50% - 12px);    /* two per row */
+    min-width: 140px;
+  }
+  .img { height: 100px; }
+  .label { height: 60px; }
+}
+
+@media (max-width: 420px) {
+  .card {
+    grid-template-rows: 110px 64px;
+    flex: 1 1 100%;                /* stack if very narrow */
+  }
+  .img { height: 110px; }
+  .label { height: 64px; }
+}

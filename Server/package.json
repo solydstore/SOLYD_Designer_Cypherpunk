@@ -1,0 +1,25 @@
+{
+  "name": "irys-image-uploader",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "server.js",
+  "engines": {
+    "node": "20.x"
+  },
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@irys/upload": "0.0.15",
+    "@irys/upload-solana": "0.1.8",
+    "async-mutex": "^0.5.0",
+    "bs58": "6.0.0",
+    "cors": "2.8.5",
+    "dotenv": "16.6.1",
+    "express": "4.21.0",
+    "mime": "4.0.7",
+    "multer": "1.4.5-lts.1",
+    "pg": "^8.16.3",
+    "sharp": "^0.34.4"
+  }
+}

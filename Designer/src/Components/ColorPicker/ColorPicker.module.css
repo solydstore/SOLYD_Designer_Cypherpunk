@@ -1,0 +1,471 @@
+/* ================= Base layout ================= */
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+}
+
+/* Swatch row */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 10px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px;
+}
+
+/* Color bubble */
+.bubble {
+  width: 35px;
+  height: 35px;
+  aspect-ratio: 1 / 1;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background-color: var(--bubble-color, transparent);
+  padding: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  outline: none;
+}
+.bubbleWhite { border: 1px solid #3a3a3a; }
+
+.bubble:hover,
+.bubble:focus-visible {
+  border-color: #21CE99;
+  box-shadow: 0 0 0 2px rgba(33, 206, 153, 0.25);
+}
+.editing {
+  border-color: #21CE99 !important;
+  box-shadow: 0 0 0 2px rgba(33, 206, 153, 0.25) !important;
+}
+
+/* Checkerboard for transparent preview */
+.transparentBg {
+  background-image: repeating-conic-gradient(#cfcfcf 0% 25%, #ffffff 0% 50%);
+  background-size: 10px 10px;
+}
+
+/* ================= Header row ================= */
+.headerRow {
+  display: flex;
+  align-items: center;
+  gap: 10px 8px;
+  width: 100%;
+  max-width: 520px;
+  flex-wrap: wrap;           /* allow wrap on mobile */
+  justify-content: center;   /* center lines */
+}
+
+.headerPreview {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  border: 1px solid #3a3a3a;
+  background-color: var(--preview-bg, transparent);
+}
+
+.headerLabel {
+  font-weight: 700;
+  flex: 1 1 100%;            /* its own line on mobile */
+  text-align: center;
+  word-break: break-word;
+}
+
+.headerRight {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+
+/* Compact HEX input in header */
+.hexInput {
+  width: clamp(76px, 24vw, 110px);
+  height: 28px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  border: 1px solid #3a3a3a;
+  background: #222;
+  color: #fff;
+  font-family: monospace;
+  font-size: 12px;
+}
+.hexInput:hover{ border: 1px solid #21CE99; }
+.hexInput:active{ border: 1px solid #21CE99 !important; }
+.hexInput:focus{
+  outline: none !important;
+  box-shadow: none !important;
+  border: 1px solid #21CE99;
+}
+
+/* Small action buttons */
+.smallBtn {
+  height: 28px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  border: 1px solid #3a3a3a;
+  background: #4B4B4B;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+  line-height: 1;
+}
+.smallBtn:hover{ border: 1px solid #21CE99; }
+.smallBtn:active{ border: 1px solid #21CE99; }
+.smallBtn:focus{
+  outline: none !important;
+  box-shadow: none !important;
+  border: 1px solid #21CE99;
+}
+.smallBtn:focus-visible { outline: none; }
+
+/* ================= Modal ================= */
+
+/* Overlay just centers the card */
+.modalOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.45);
+  display: grid;
+  place-items: center;
+  z-index: 1000;
+  padding: 12px;
+  /* prevent body scroll peeking through on iOS */
+  overscroll-behavior: contain;
+}
+
+/* CARD LAYOUT (desktop/tablet default) */
+.modalCard {
+  width: min(92vw, 440px);
+  max-width: 100%;
+
+  /* NEW:
+     lock card height to viewport so no vertical overflow off-screen,
+     and make inside scroll instead of the whole page.
+  */
+  max-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 28px; /* main content + vertical hue slider */
+  grid-template-rows: auto  auto;  /* content + footer */
+  gap: 12px;
+
+  background: #1e1e1e;
+  border: 1px solid #3a3a3a;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+
+  /* we'll make inner pieces flex so footer can stay visible */
+}
+
+/* Left column (SV, fields) */
+.modalLeft {
+  display: grid;
+  gap: 12px;
+
+  /* allow this block to scroll if it needs to,
+     but footer stays pinned in view */
+  overflow-y: auto;
+  /* ensure it doesn't collapse */
+  min-height: 0;
+}
+
+/* SV square scales but we can go a bit shorter for tiny screens */
+.svSquare {
+  position: relative;
+  width: 100%;
+  height: clamp(140px, 32vh, 200px); /* was 160-220 -> slightly shorter to fit buttons w/out scroll */
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid #3a3a3a;
+  background: hsl(var(--sv-hue, 0), 100%, 50%);
+  cursor: crosshair;
+  will-change: background-color;
+}
+
+.hueCol {
+  display: flex;
+  align-items: stretch;
+  /* keep column next to modalLeft on wider screens */
+}
+
+.svWhiteGrad {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #fff, rgba(255,255,255,0));
+}
+.svBlackGrad {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, #000, rgba(0,0,0,0));
+}
+.svHandle {
+  position: absolute;
+  left: calc(var(--s, 0) * 1% - 7px);
+  top: calc((100 - var(--v, 0)) * 1% - 7px);
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px #000;
+}
+
+/* Right column: Hue slider (vertical by default) */
+.hueSlider {
+  width: 28px;
+  height: clamp(140px, 32vh, 200px);
+  border-radius: 14px;
+  border: 1px solid #3a3a3a;
+  background: linear-gradient(
+    180deg,
+    #ff0000 0%,
+    #ffff00 16.66%,
+    #00ff00 33.33%,
+    #00ffff 50%,
+    #0000ff 66.66%,
+    #ff00ff 83.33%,
+    #ff0000 100%
+  );
+  position: relative;
+  cursor: pointer;
+}
+.hueMarker {
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  top: calc((var(--h, 0) / 360) * 100% - 6px);
+  height: 12px;
+  border-radius: 6px;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px #000;
+  pointer-events: none;
+}
+
+/* fields */
+.fieldsGrid {
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  gap: 12px;
+}
+.previewBox {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  border: 1px solid #3a3a3a;
+  background: var(--preview-hex, #000);
+}
+.fieldsCol {
+  display: grid;
+  gap: 8px;
+}
+
+/* Rows inside fields */
+.hexRow {
+  display: grid;
+  grid-template-columns: minmax(44px, 60px) 1fr; /* label can shrink */
+  gap: 8px;
+  align-items: center;
+
+  /* IMPORTANT: allow children to shrink inside grid */
+  min-width: 0;
+}
+
+.rgbRow,
+.hslRow {
+  display: grid;
+  grid-template-columns:
+    minmax(44px, 60px)
+    minmax(0, 1fr)
+    minmax(0, 1fr)
+    minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+
+  min-width: 0;
+}
+
+.fieldLabel {
+  color: #aaa;
+  font-weight: 700;
+}
+
+/* Modal inputs */
+.hexModalInput {
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid #3a3a3a;
+  background: #222;
+  color: #fff;
+  font-family: monospace;
+}
+.hexModalInput:focus,
+.hexModalInput:hover{
+  outline: none !important;
+  box-shadow: none !important;
+  border: 1px solid #21CE99;
+}
+.numInput {
+  padding: 8px 10px;
+  border-radius: 8px;
+  text-align: center;
+  border: 1px solid #3a3a3a;
+  background: #222;
+  color: #fff;
+  font-family: monospace;
+}
+.numInput:hover,
+.numInput:focus{
+  outline: none !important;
+  box-shadow: none !important;
+  border: 1px solid #21CE99;
+}
+
+/* Footer */
+.modalFooter {
+  grid-column: 1 / span 2;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+
+  /* NEW:
+     keep footer visible and not cut off
+  */
+  align-self: end;
+}
+.btnClose {
+  border: 1px solid #3a3a3a;
+  background: #333;
+  color: #fff;
+  padding: 8px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.btnClose:hover,
+.btnClose:focus{
+  outline: none !important;
+  box-shadow: none !important;
+  border: 1px solid #21CE99;
+}
+.btnApply {
+  border: none;
+  background: #9644EE;
+  color: #fff;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.btnApply:hover,
+.btnApply:focus{
+  outline: none !important;
+  box-shadow: none !important;
+  border: 1px solid #21CE99;
+}
+
+.eyeImg {
+  width: 20px;
+  margin: 0 auto;
+  filter: invert(1);
+}
+
+/* ====================== MOBILE BREAKPOINT ====================== */
+/* When viewport is narrow, stack everything vertically.
+   Also turn the hue slider horizontal so it fits,
+   and make footer buttons always visible without any scroll.
+*/
+@media (max-width: 400px) {
+
+  .modalCard {
+    /* single column */
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto auto; /* SV/fields, hue slider, spacer/content, footer */
+    row-gap: 12px;
+
+    width: 100%;
+    max-width: 360px;
+    max-height: 100vh;
+
+    /* eliminate internal horizontal overflow entirely */
+    overflow: hidden;
+  }
+
+  /* The editable content (SV square + fields) should scroll if needed */
+  .modalLeft {
+    order: 1;
+    max-height: calc(100vh - 200px); /* leave room for hue slider + footer */
+    overflow-y: auto;
+    min-height: 0;
+  }
+
+  /* Make SV square a bit shorter on the tiniest screens */
+  .svSquare {
+    height: clamp(120px, 30vh, 180px);
+  }
+
+  /* Put hue slider UNDER the content, horizontal */
+  .hueCol {
+    order: 2;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .hueSlider {
+    /* horizontal rail */
+    width: 100%;
+    max-width: 260px;
+    height: 28px;
+    border-radius: 14px;
+    background: linear-gradient(
+      90deg,
+      #ff0000 0%,
+      #ffff00 16.66%,
+      #00ff00 33.33%,
+      #00ffff 50%,
+      #0000ff 66.66%,
+      #ff00ff 83.33%,
+      #ff0000 100%
+    );
+    position: relative;
+    cursor: pointer;
+  }
+
+  /* Recalculate marker for horizontal slider.
+     We'll reuse --h (0..360) but map it to left % instead of top %.
+  */
+  .hueMarker {
+    top: 2px;
+    bottom: 2px;
+    left: calc((var(--h, 0) / 360) * 100% - 6px);
+    right: auto;
+    width: 12px;
+    height: calc(100% - 4px);
+    border-radius: 6px;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 1px #000;
+    pointer-events: none;
+  }
+
+  /* Footer sticks at bottom, always visible */
+  .modalFooter {
+    order: 3;
+    grid-column: 1;
+    justify-content: flex-end;
+    position: sticky;
+    bottom: 0;
+    background: #1e1e1e;
+    padding-top: 8px;
+  }
+}
+
+/* Desktop-ish header tweak */
+@media (min-width: 520px) {
+  .headerRow { flex-wrap: nowrap; }
+  .headerLabel { flex: 0 0 auto; text-align: left; }
+  .headerRight { width: auto; }
+}

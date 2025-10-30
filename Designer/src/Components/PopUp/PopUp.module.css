@@ -1,0 +1,81 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  display: grid;
+  place-items: center;
+  z-index: 10000;
+}
+
+.modal {
+  width: min(92vw, 460px);
+  background: #0f0f10;
+  color: #fff;
+  border: 1px solid #2a2a2a;
+  border-radius: 14px;
+  box-shadow: 0 20px 80px rgba(0,0,0,0.55), 0 0 0 1px rgba(150,68,238,0.18) inset;
+  padding: 14px;
+}
+
+.header {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.title {
+  font-size: 16px;
+  font-weight: 800;
+  margin: 0;
+}
+
+.close {
+  width: 32px;
+  height: 32px;
+  border: 1px solid #3a3a3a;
+  background: #151515;
+  color: #fff;
+  border-radius: 8px;
+  font-size: 18px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.close:hover { border-color: #9644EE; }
+
+.body {
+  padding: 12px 2px 4px;
+  font-size: 14px;
+  opacity: 0.9;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 12px;
+}
+
+.btn {
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+
+.btnGhost {
+  background: #1a1a1a;
+  color: #fff;
+  border-color: #333;
+}
+.btnGhost:hover { border-color: #555; }
+
+.btnDanger {
+  background: #3a0f16;
+  color: #ffb3c0;
+  border-color: #6d1a28;
+}
+

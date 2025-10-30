@@ -1,0 +1,196 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.65);
+  display: grid;
+  place-items: center;
+  z-index: 9999;
+
+  /* Ensure full visual height on iOS (handles dynamic bars) */
+  min-height: 100dvh;
+}
+
+.modal {
+  position: relative;
+  width: min(92vw, 1040px);
+
+  /* Use visual/small viewport units so Safari’s bars don’t clip content */
+  max-height: min(92dvh, 96svh);
+
+  background: #0b0b0b;
+  border: 1px solid #2a2a2a;
+  border-radius: 16px;
+  box-shadow: 0 20px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(150,68,238,0.2) inset;
+  padding: 18px;
+
+  /* Allow scroll when needed instead of hard clipping */
+  overflow: auto;
+
+  /* Keep actions clear of the iPhone home indicator */
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
+}
+
+/* button */
+.close{
+  position:absolute;
+  top:10px;
+  right:12px;
+
+  width:36px;
+  height:36px;
+  border-radius:999px;
+  border:1px solid #3a3a3a;
+  background:#111;
+  color:#fff;
+
+  /* true centering */
+  display:flex;
+  align-items:center;
+  justify-content:center;
+
+  /* kill any layout quirks */
+  padding:0;
+  line-height:0;
+
+  cursor:pointer;
+  transition:border-color .15s ease, box-shadow .15s ease, transform .08s ease;
+  z-index:300;
+  outline:none;
+  box-shadow:none;
+  -webkit-tap-highlight-color:transparent;
+}
+.close:hover{ border-color:#9644EE; box-shadow:0 0 0 2px rgba(150,68,238,.25); }
+.close:active{ transform:scale(.98); }
+.close:focus,.close:focus-visible{ outline:none!important; box-shadow:none!important; border-color:#3a3a3a; }
+
+/* icon */
+.closeIcon{
+  width:10px;
+  height:10px;
+  display:block;
+  margin:0;           /* remove auto-centering that can fight flex */
+  object-fit:contain; /* keep ratio within the 18x18 box */
+  pointer-events:none;
+  filter:invert(1) brightness(0.9); /* make black png look white */
+}
+
+.stage {
+  position: relative;
+  width: 30%;
+  /* Visual viewport-aware sizing to prevent bottom clipping */
+  height: min(78dvh, 70svw);
+  background: transparent;
+  border-radius: 12px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  margin: 0 auto;
+}
+
+/* Final composited phone image, fully contained by .stage */
+.composite {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  display: block;
+  user-select: none;
+  pointer-events: none;
+  filter: drop-shadow(0 10px 30px rgba(0,0,0,0.45));
+}
+
+/* Actions row */
+.actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  padding-top: 14px;
+  border-top: 1px solid #222;
+  margin-top: 14px;
+}
+
+.btn {
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+
+.btnPrimary {
+  background: #9644EE;
+  color: #fff;
+  border-color: #7f35d1;
+}
+
+.btnPrimary:hover {
+  box-shadow: 0 0 0 2px rgba(150,68,238,0.25);
+}
+
+.btnGhost {
+  background: #1a1a1a;
+  color: #fff;
+  border-color: #333;
+}
+
+.btnGhost:hover {
+  border-color: #555;
+}
+
+/* ————— More vertical room on phones ————— */
+@media (max-width: 640px) {
+  .modal{
+    width: 96vw;
+    max-height: 96dvh;      /* taller modal using visual viewport */
+    padding: 12px;          /* slimmer chrome */
+    border-radius: 12px;
+  }
+
+  .close{
+    top: 8px;
+    right: 8px;
+    width: 32px;
+    height: 32px;
+  }
+
+  /* Make the preview as tall as possible while keeping actions visible */
+  .stage{
+    width: 75%;
+    /* Reserve ~110–130px for padding + close + actions row + safe area */
+    height: calc(96dvh - 120px - env(safe-area-inset-bottom, 0px));
+    margin: 6px auto 0;
+    border-radius: 10px;
+  }
+
+  .actions{
+    margin-top: 10px;
+    padding-top: 10px;
+    gap: 8px;
+    justify-content: center;   /* nicer balance on phones */
+  }
+
+  .btn{
+    padding: 9px 12px;         /* slightly tighter buttons */
+  }
+}
+
+.error {
+  background: #fff7e6;
+  border: 1px solid #ffcc80;
+  color: #5c3b00;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  margin-top: 14px;
+  text-align: left;
+  word-break: break-word;
+}
+
+.error p {
+  margin: 0 0 6px;
+}
+
+.error p:last-child {
+  margin-bottom: 0;
+}

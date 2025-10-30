@@ -1,0 +1,288 @@
+/* ================= Base layout ================= */
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Top “Add Text” button */
+.addBar { display: flex; }
+
+.addBtn {
+  background: #000;
+  color: #fff;
+  border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 999px;
+  padding: 7px 10px;
+  font-weight: 800;
+  font-size: 0.9rem;
+  cursor: pointer;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 30px;
+  transition: border-color 120ms ease, color 120ms ease, transform 80ms ease;
+}
+.addBtn:hover { border-color: #21CE99; color: #21CE99; }
+.addBtn:active { transform: translateY(1px); }
+
+/* ================= Rows ================= */
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.row {
+  display: flex;
+  align-items: center;   /* align all bubbles evenly */
+  gap: 6px;
+}
+
+/* ================= Bubble styles ================= */
+
+/* Generic bubble base */
+.bubble {
+  background: #000;
+  border: 1px solid rgba(255,255,255,0.3);
+  color: #fff;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 120ms ease, transform 80ms ease;
+}
+
+/* The SMALL round settings button is a <button class="bubble"> (not .textBubble) */
+button.bubble:not(.textBubble) {
+  width: 30px;
+  height: 30px;
+  padding: 0;                   /* no inner padding */
+  background-repeat: no-repeat; /* show setting.svg centered */
+  background-position: center;
+  background-size: 16px 16px;
+  background-image: url("../../assets/icons/setting.png");
+}
+
+/* Hide the old <img> inside that button, so only the SVG background shows */
+button.bubble:not(.textBubble) img {
+  display: none !important;
+}
+
+.bubble:hover { border-color: #21CE99; }
+.bubble:active { transform: translateY(1px); }
+.bubble:focus { outline: none; box-shadow: none; }
+
+/* Main text bubble (draggable, keeps padding/width) */
+.textBubble {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  cursor: grab;
+  justify-content: flex-start;
+  padding: 4px 8px;            /* padding only for text bubble */
+  height: 30px;                /* align height with icon bubbles */
+}
+.textBubble:active { cursor: grabbing; }
+
+/* Text inside preview bubble */
+.textPreview {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 100%;
+  font-size: 0.9rem;
+}
+
+/* ================= Action buttons (+ / ×) now use SVGs ================= */
+.actionBtn {
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: #000;
+  border: 1px solid rgba(255,255,255,0.3);
+  color: #fff;
+  cursor: pointer;
+  padding: 0;
+  line-height: 1;
+  transition: border-color 120ms ease, color 120ms ease, transform 80ms ease;
+  touch-action: manipulation;
+
+  /* hide the text content (+ / ×) visually, keep it for a11y if any */
+  font-size: 0;
+}
+
+/* Use a pseudo-element to render the icon */
+.actionBtn::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  display: block;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 16px 16px;
+  opacity: 0.95;
+}
+
+/* + button → plus.svg */
+.actionAdd::before {
+  background-image: url("../../assets/icons/plus.svg");
+}
+
+/* × button → trash.svg */
+.actionDel::before {
+  background-image: url("../../assets/icons/trash.svg");
+}
+
+/* hovers */
+.actionBtn:hover { border-color: #21CE99; }
+.actionBtn:active { transform: translateY(1px); }
+.actionAdd:hover { border-color: #21CE99; color: #21CE99; }
+.actionDel:hover { border-color: #ff5c5c; color: #ff5c5c; }
+
+/* Optional small separator between + and × */
+.actionsSep { width: 6px; height: 1px; display: inline-block; }
+
+/* ================= Modals ================= */
+.modal { border: none; padding: 0; background: none; }
+.modal::backdrop { background: rgba(0,0,0,0.6); }
+
+.modalCard {
+  width: min(720px, 92vw);
+  background: #111;
+  border: 1px solid #2c2c2c;
+  border-radius: 14px;
+  padding: 14px;
+  color: #fff;
+  overflow: none;
+}
+.modalTitle { margin: 0 0 8px; font-size: 16px; font-weight: 800; }
+
+/* ================= Text input / link styles ================= */
+.textRow {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.textRead {
+  flex: 1 1 auto;
+  min-width: 180px;
+  background: #1a1a1a;
+  border: 1px solid #333;
+  border-radius: 8px;
+  padding: 8px 10px;
+  color: #eaeaea;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.textInput {
+  all: unset;
+  flex: 1 1 auto;
+  min-width: 180px;
+  background: #1a1a1a;
+  border: 1px solid #333;
+  border-radius: 8px;
+  padding: 8px 10px;
+  color: #eaeaea;
+}
+.linkBtn {
+  background: transparent;
+  color: #21ce99;
+  border: 1px solid #104e3b;
+  border-radius: 8px;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+.linkBtn:hover { border: 1px solid #21CE99; }
+.linkBtn:focus { outline: none; box-shadow: none; border: 1px solid #21CE99; }
+
+/* ================= Font controls grid ================= */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field > span { font-size: 11px; color: #bdbdbd; }
+.field > input[type="text"],
+.field > input[type="number"],
+.field > select,
+.field > input[type="color"] {
+  background: #1a1a1a;
+  border: 1px solid #333;
+  border-radius: 8px;
+  color: #fff;
+  height: 32px;
+  padding: 0 10px;
+}
+.field > input:focus { border: 1px solid #21CE99; outline: none; }
+
+/* ================= Preview area ================= */
+.previewWrap {
+  padding: 10px;
+  margin-top: 8px;
+  border: 1px dashed #333;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.preview {
+  min-height: 84px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+/* ================= Modal actions ================= */
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 10px;
+}
+.btnPrimary {
+  background: #21ce99;
+  color: #000;
+  font-weight: 800;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+.btnGhost {
+  background: transparent;
+  color: #fff;
+  border: 1px solid #333;
+  border-radius: 8px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+.btnPrimary:hover,
+.btnGhost:hover { border: 1px solid #21CE99; }
+.btnPrimary:focus,
+.btnGhost:focus { outline: none; box-shadow: none; }
+
+/* ================= Mobile tweaks ================= */
+@media (max-width: 640px) {
+  .grid { grid-template-columns: 1fr 1fr; }
+  .textInput, .textRead { min-width: 140px; }
+}
+@media (max-width: 420px) {
+  .grid { grid-template-columns: 1fr; }
+}
+
+.disclaimer {
+  margin-top: 4px;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.3;
+  color: #ffffff;
+  opacity: 0.8;
+}

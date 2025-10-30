@@ -1,0 +1,468 @@
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  min-height: 300px;
+  overflow-x: hidden;
+}
+
+/* toolbar bubbles row */
+.toolbar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.bubble {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #000;
+  color: #fff;
+  border: 1px solid #2f2f2f;
+  border-radius: 999px;
+  padding: 6px 10px;
+  min-height: 28px;
+  cursor: pointer;
+}
+
+.bubble:hover,
+.bubble:active {
+  outline: none !important;
+  box-shadow: none !important;
+  border: 1px solid #21CE99;
+}
+
+.bubbleIcon {
+  width: 14px;
+  height: 14px;
+  object-fit: contain;
+}
+
+.searchInput {
+  background: transparent;
+  border: 0;
+  outline: none;
+  color: #fff;
+  font-size: 0.9rem;
+  min-width: 160px;
+}
+
+.filterBtn {
+  cursor: pointer;
+}
+
+/* ─────────────────────────────
+   GRID BASE (desktop default)
+   ─────────────────────────────
+   Desktop: 4 columns
+   We size min-height so you can see ~3 rows of square tiles.
+*/
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr); /* desktop default */
+  gap: 8px;
+
+  /* ~3 rows of ~100px-ish squares + gaps */
+  min-height: 250px;
+}
+
+.tile {
+  aspect-ratio: 1 / 1;
+  position: relative;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #0f0f0f;
+  border: 1px solid #1f1f1f;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+  isolation: isolate; /* stacking context for overlay */
+}
+
+.tile:hover {
+  transform: scale(1.04);
+}
+
+.image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: filter 160ms ease;
+  z-index: 0;
+}
+
+.tile:hover .image,
+.tile:focus-visible .image {
+  filter: brightness(0.6);
+}
+
+/* Caption overlay — fades in on hover/focus */
+.caption {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 6px;
+  padding: 8px 10px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: linear-gradient(
+    to top,
+    rgba(0,0,0,0.72),
+    rgba(0,0,0,0.35)
+  );
+  border: 1px solid rgba(255,255,255,0.14);
+  border-radius: 10px;
+
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 160ms ease, transform 160ms ease;
+  pointer-events: none; /* clicks pass through to tile */
+  z-index: 1;
+}
+
+.tile:hover .caption,
+.tile:focus-visible .caption {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Name text — single line with ellipsis */
+.captionText {
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 0.01em;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* keyboard focus look */
+.tile:focus { outline: none; }
+.tile:focus-visible {
+  outline: 2px solid #9644EE;
+  outline-offset: 2px;
+  border-color: #3a2a56;
+}
+
+/* empty placeholders keep grid shape */
+.empty {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* pagination */
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.9rem;
+  color: #ddd;
+}
+
+.pagination button {
+  padding: 6px 12px;
+  border: 1px solid #2f2f2f;
+  border-radius: 6px;
+  background: #0b0b0b;
+  color: #fff;
+  cursor: pointer;
+}
+
+.pagination button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.pagination button:hover {
+  outline: none !important;
+  box-shadow: none !important;
+  border: 1px solid #21CE99;
+}
+.pagination button:focus {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* messages */
+.messages {
+  color: #21CE99;
+}
+
+/* ---- Filter active indicator ---- */
+.filterBtnActive {
+  box-shadow: 0 0 0 2px rgba(33, 206, 153, 0.35) inset;
+  position: relative;
+}
+.filterBtnActive::after {
+  content: "";
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 10px;
+  height: 10px;
+  background: #21CE99;
+  border: 2px solid #000;
+  border-radius: 999px;
+}
+
+/* ---- Modal ---- */
+.modalOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: grid;
+  place-items: center;
+  z-index: 9999;
+}
+
+.modal {
+  width: min(560px, 92vw);
+  max-height: min(80vh, 720px);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+
+  background: #0f0f0f;
+  border: 1px solid #2a2a2a;
+  border-radius: 14px;
+  box-shadow: 0 20px 70px rgba(0,0,0,0.6);
+}
+
+.modalHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-bottom: 1px solid #1f1f1f;
+}
+.modalHeader h3 {
+  margin: 0;
+  color: #fff;
+  font-size: 1.05rem;
+}
+
+.iconBtn {
+  background: #161616;
+  color: #fff;
+  border: 1px solid #2f2f2f;
+  border-radius: 8px;
+  width: 30px;
+  height: 30px;
+  font-size: 18px;
+  text-align: center;
+  vertical-align: middle;
+  cursor: pointer;
+  padding: 0;
+  margin: 0;
+}
+
+.iconBtn:hover {
+  border: 1px solid #21CE99;
+}
+
+.modalSubheader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-bottom: 1px solid #1a1a1a;
+}
+
+.pillBtn {
+  background: #0b0b0b;
+  color: #fff;
+  border: 1px solid #2f2f2f;
+  border-radius: 999px;
+  padding: 6px 10px;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.pillBtn:hover {
+  outline: none !important;
+  box-shadow: none !important;
+  border: 1px solid #21CE99;
+}
+
+.pillBtn:focus {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.activeChip {
+  margin-left: auto;
+  background: #173d32;
+  color: #21CE99;
+  border: 1px solid #1c5e4b;
+  border-radius: 999px;
+  padding: 4px 8px;
+  font-size: 0.78rem;
+}
+
+/* modal search row */
+.modalSearchRow {
+  padding: 10px 16px;
+  border-bottom: 1px solid #1a1a1a;
+  background: #0f0f0f;
+}
+
+.modalSearchInput {
+  width: 100%;
+  background: #0b0b0b;
+  color: #fff;
+  border: 1px solid #2f2f2f;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 0.95rem;
+  outline: none;
+}
+.modalSearchInput::placeholder {
+  color: #aaa;
+}
+
+/* list of checkboxes */
+.modalList {
+  padding: 8px 6px 8px 6px;
+  overflow: auto;
+}
+.checkboxRow {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  margin: 4px 8px;
+  border: 1px solid #1f1f1f;
+  border-radius: 10px;
+  background: #111;
+  cursor: pointer;
+}
+.checkboxRow:hover {
+  border-color: #2a2a2a;
+  background: #131313;
+}
+.checkboxRow input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: #21CE99;
+}
+.checkLabel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #fff;
+  font-size: 0.95rem;
+}
+.projName {
+  font-weight: 600;
+}
+.addrFull {
+  color: #aaa;
+  font-size: 0.82rem;
+  word-break: break-all;
+  white-space: normal;
+  display: block; /* wrap under project name */
+}
+.countBadge {
+  background: #1a1a1a;
+  color: #ddd;
+  border: 1px solid #2a2a2a;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 0.78rem;
+}
+
+.emptyState {
+  color: #bbb;
+  font-size: 0.9rem;
+  padding: 12px 16px;
+}
+
+/* footer */
+.modalFooter {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  padding: 12px 16px 16px;
+  border-top: 1px solid #1a1a1a;
+}
+
+.primaryBtn,
+.secondaryBtn {
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  border: 1px solid #2f2f2f;
+}
+.primaryBtn {
+  background: #21CE99;
+  color: #0b0b0b;
+  border-color: #21CE99;
+  font-weight: 700;
+}
+.secondaryBtn {
+  background: #0b0b0b;
+  color: #fff;
+}
+
+.primaryBtn:hover,
+.secondaryBtn:hover {
+  outline: none !important;
+  box-shadow: none !important;
+  border: 1px solid #21CE99;
+}
+.primaryBtn:focus,
+.secondaryBtn:focus {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* ─────────────────────────────
+   RESPONSIVE BREAKPOINTS
+   ───────────────────────────── */
+
+/* <900px: 3 columns, keep ~3 rows */
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: repeat(3, 1fr);
+    min-height: 250px;
+  }
+}
+
+/* <600px: 3 columns, slightly shorter area */
+@media (max-width: 600px) {
+  .grid {
+    grid-template-columns: repeat(3, 1fr);
+    min-height: 220px;
+  }
+}
+
+/* <500px: phone mode
+   - 2 columns
+   - ~2 rows tall so it doesn’t become a wall of NFTs
+*/
+@media (max-width: 500px) {
+  .grid {
+    grid-template-columns: repeat(3, 1fr);
+    min-height: 160px;
+  }
+}
+
+/* <360px: still 2 columns (1 column felt too chunky) */
+@media (max-width: 360px) {
+  .grid {
+    grid-template-columns: repeat(3, 1fr);
+    min-height: 160px;
+  }
+}

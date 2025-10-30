@@ -1,0 +1,494 @@
+/* ---------- Base & reset (no global scrollbars) ---------- */
+html, body, #root {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;                  /* no global scroll */
+  background: transparent;
+  box-sizing: border-box;
+}
+*, *::before, *::after { box-sizing: inherit; }
+
+#root {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  text-align: initial;
+}
+
+img, video, canvas, svg { max-width: 100%; height: auto; }
+
+/* ---------- App layout: desktop = two columns ---------- */
+.app-grid {
+  display: grid;
+  grid-template-columns: 1fr var(--sidebar-width, 520px);
+  grid-template-rows: 100vh;
+  width: 100%;
+  height: 100vh;
+  gap: 0;
+  overflow: hidden;                  /* keep content inside viewport */
+}
+
+/* Designer (left) */
+.designer {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;                      /* avoid horizontal overflow */
+  overflow: auto;                    /* designer can scroll independently if needed */
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 16px;
+  
+}
+.designer-inner {
+  width: 100%;
+  max-width: 1600px;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  overflow: hidden;
+}
+
+
+
+/* Designer header (back button + logo + tag) */
+.designer-header {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 16px;
+}
+.backBtn {
+  width: 28px;              /* smaller bubble */
+  height: 28px;
+  border-radius: 50%;
+  background: #000;
+  border: 1px solid rgba(255,255,255, 0.1);  /* thin white edge */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: border-color 0.2s ease, transform 0.12s ease;
+  padding: 0;                /* keeps icon centered */
+}
+
+.backBtn:hover { border-color: #9644EE; }
+.backBtn:active { transform: scale(0.97); }
+
+.backIcon {
+  width: 14px;              /* scale icon down a bit so it fits neatly */
+  height: 14px;
+  display: block;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+
+/* Sidebar (right) */
+.sidebar {
+  position: relative;
+  grid-column: 2;
+  grid-row: 1;
+  width: var(--sidebar-width, 520px);
+  min-width: var(--sidebar-width, 520px);
+  height: 100vh;
+  box-sizing: border-box;
+  padding: 20px 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow: hidden;
+}
+
+/* Full-height 1px gradient border on the LEFT edge of the sidebar */
+.sidebar::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 1px;
+  background: #9644EE;
+  pointer-events: none;
+}
+
+/* ---------- Panel header (Settings / Layers switch) ---------- */
+.panel-header {
+  display: flex;
+  gap: 28px;
+  align-items: center;
+  border-bottom: 1px solid #2f2f2f;
+  padding-bottom: 10px;
+  margin-bottom: 18px;
+  flex: 0 0 auto;
+}
+.panel-tab {
+  appearance: none;
+  background: none;
+  border: none;
+  outline: none;
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 1.25rem;
+  cursor: pointer;
+  padding: 0;
+  transition: color 140ms ease;
+}
+.panel-tab:focus,
+.panel-tab:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
+}
+.panel-tab:hover { color: #9644EE; text-decoration: none; }
+.panel-tab.is-active {
+  color: #9644EE;
+  text-decoration: underline;
+  text-underline-offset: 7px;
+}
+
+.brand-tag{
+  color: #9644EE;
+}
+/* ---------- Scrollable panel content (only this area scrolls) ---------- */
+/* Your existing rule (keep it) */
+.panel-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;                /* primary spacing between accordions */
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: #2F2F2F transparent;
+}
+/* WebKit scrollbar styling */
+.panel-content::-webkit-scrollbar { width: 4px; }
+.panel-content::-webkit-scrollbar-track { background: transparent; }
+.panel-content::-webkit-scrollbar-thumb { background-color: #2F2F2F; border-radius: 4px; }
+.panel-content::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+
+/* Layers empty placeholder */
+.layers-empty {
+  border: 1px dashed #2f2f2f;
+  border-radius: 12px;
+  padding: 20px;
+  color: #cfcfcf;
+  text-align: center;
+}
+.layers-empty .hint { color: #9a9a9a; margin-top: 6px; font-size: 0.9rem; }
+
+/* Optional inner max width */
+.sidebar > .panel-header,
+.sidebar > .panel-content {
+  max-width: 920px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* ---------- Layers list ---------- */
+.layers-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.layer-row {
+  display: grid;
+  grid-template-columns: 44px 1fr auto auto; /* thumb | meta | reorder | actions */
+  gap: 10px;
+  align-items: center;
+  padding: 8px 10px;
+  border: 1px solid #2f2f2f;
+  border-radius: 10px;
+  background: #0b0b0b;
+  cursor: pointer;
+  transition: border-color 140ms ease, box-shadow 140ms ease, background 140ms ease;
+}
+.layer-row:hover { border-color: #494949; background: #101010; }
+.layer-row.is-selected {
+  border-color: #9644EE;
+  box-shadow: 0 0 0 2px rgba(150, 68, 238, 0.45);
+  background: #0e0713;
+}
+
+/* Put eye + trash on the same line, right-aligned, equal size */
+.layer-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  min-width: 62px; /* keeps layout stable even if icons toggle */
+}
+
+/* Thumbnail container: keep square, center content */
+.layer-thumb {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  overflow: hidden;          /* safe, won’t crop with contain */
+  background: #000;          /* letterbox color */
+  border: 1px solid #1f1f1f;
+
+  /* center the image neatly */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.layer-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;        /* ← key: show whole image */
+  display: block;
+}
+
+/* Meta */
+.layer-meta { min-width: 0; overflow: hidden; }
+.layer-title {
+  font-weight: 700;
+  font-size: 0.95rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.layer-sub { color: #b8b8b8; font-size: 0.78rem; }
+
+/* Shared icon-button base (eye + trash): square, centered, no sticky focus ring */
+.layer-eye,
+.layer-remove {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: 1px solid #2f2f2f;
+  background: transparent;
+  cursor: pointer;
+  line-height: 0; /* icon-only */
+}
+
+/* Remove white/persistent focus outline just for these small icon buttons */
+.layer-eye:focus,
+.layer-eye:focus-visible,
+.layer-remove:focus,
+.layer-remove:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+  border-color: #2f2f2f !important;
+}
+
+/* Hover feedback only when actually hovering */
+.layer-eye:hover,
+.layer-remove:hover {
+  border-color: #9644EE;
+}
+
+/* Prevent stretching: keep original aspect, contain inside 16x16 box */
+.layer-eye img,
+.layer-remove img {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  aspect-ratio: 1 / 1;
+  display: block;
+}
+
+/* Optional: suppress any UA outline while pressed */
+.layer-eye:active,
+.layer-remove:active {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* NEW: reorder cluster */
+.layer-reorder {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  min-width: 86px;
+}
+
+.layer-arrow {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: 1px solid #2f2f2f;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  line-height: 0;
+}
+.layer-arrow:hover { border-color: #9644EE; }
+.layer-arrow:disabled { opacity: .45; cursor: default; }
+.layer-arrow:focus,
+.layer-arrow:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+  border-color: #2f2f2f !important;
+}
+
+/* NEW: purely visual handle glyph */
+.layer-drag-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  user-select: none;
+  opacity: .75;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+/* NEW: subtle feedback while a row is being dragged */
+.layer-row.is-dragging {
+  opacity: 0.7;
+  background: #0e0e0e;
+  border-style: dashed;
+}
+
+/* ---------- Narrow screens: stack vertically ---------- */
+/* ─── Stacked layout: canvas on top, sidebar below ─── */
+@media (max-width: 1100px) {
+  .app-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: 50vh 50vh; /* phone area / settings area */
+    height: 100vh;                 /* lock to viewport */
+  }
+
+  .designer {
+    grid-column: 1;
+    grid-row: 1;                   /* top row */
+    padding: 12px;
+    height: 100%;
+  }
+
+  .designer-inner {
+    height: 100%;                  /* phone can fill this row */
+  }
+
+  .sidebar {
+  grid-column: 1;
+  grid-row: 2;
+  width: 100%;
+  min-width: 0;
+
+  /* Let this half take up the second row but behave like its own scrollable pane */
+  height: 50vh;
+  padding: 12px 12px 16px;
+  box-sizing: border-box;
+
+  display: flex;
+  flex-direction: column;
+
+  /* Make the WHOLE sidebar scroll if it needs to */
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  /* Keep bottom content above browser bars / home indicators */
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
+}
+
+/* panel-header stays flex:0, panel-content grows naturally */
+.panel-header {
+  flex: 0 0 auto;
+}
+
+/* panel-content should now just size itself and not fight scrolling */
+.panel-content {
+  flex: 0 0 auto;
+  min-height: 0;
+  max-width: 920px;
+  width: 100%;
+  margin: 0 auto;
+
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  /* important: do NOT create a nested scroll on mobile */
+  overflow: visible;
+  padding-bottom: 100px;
+}
+
+}
+
+
+@media (max-width: 600px) {
+  .designer { padding: 10px; }
+  .sidebar  { gap: 12px; }
+}
+
+/* ---------- Theme vars ---------- */
+:root {
+  --bg: #000000;
+  --text: #ffffff;
+  --border: #2f2f2f;
+
+  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+
+  color-scheme: light dark;
+  color: rgba(255, 255, 255, 0.87);
+  background-color: #242424;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+a { font-weight: 500; color: #646cff; text-decoration: inherit; }
+a:hover { color: #535bf2; }
+
+body {
+  margin: 0;
+  display: flex;
+  place-items: center;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+h1 { font-size: 3.2em; line-height: 1.1; }
+
+button {
+  border-radius: 8px;
+  border: 1px solid transparent;
+  padding: 0.6em 1.2em;
+  font-size: 1em;
+  font-weight: 500;
+  font-family: inherit;
+  background-color: #1a1a1a;
+  cursor: pointer;
+  transition: border-color 0.25s;
+}
+button:hover { border-color: #646cff; }
+button:focus,
+button:focus-visible { outline: 4px auto -webkit-focus-ring-color; }
+
+@media (prefers-color-scheme: light) {
+  :root { color: #213547; background-color: #ffffff; }
+  a:hover { color: #747bff; }
+  button { background-color: #f9f9f9; }
+}
+
+html, body, #root { background: var(--bg); color: var(--text); }
+* { color: inherit; }
+
+/* Fallback for browsers that don't support flex gap (older Safari/WebViews) */
+@supports not (gap: 1rem) {
+  .panel-content { gap: 0; }
+  .panel-content > * + * { margin-top: 16px; } /* emulate the gap */
+}
